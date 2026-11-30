@@ -1,5 +1,6 @@
 package cl.maestros.usuarios.service;
 
+import cl.maestros.usuarios.dto.RestablecerPasswordRequest;
 import cl.maestros.usuarios.dto.RolResponse;
 import cl.maestros.usuarios.dto.UsuarioActualizarRequest;
 import cl.maestros.usuarios.dto.UsuarioCrearRequest;
@@ -97,6 +98,14 @@ public class UsuarioService {
         }
         Usuario u = buscar(id);
         u.setActivo(false);
+        usuarios.save(u);
+    }
+
+    // El administrador asigna una contrasena nueva (se guarda con BCrypt)
+    @Transactional
+    public void restablecerPassword(Integer id, RestablecerPasswordRequest r) {
+        Usuario u = buscar(id);
+        u.setPasswordHash(encoder.encode(r.passwordNueva()));
         usuarios.save(u);
     }
 

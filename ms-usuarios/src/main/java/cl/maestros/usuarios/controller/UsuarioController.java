@@ -1,5 +1,6 @@
 package cl.maestros.usuarios.controller;
 
+import cl.maestros.usuarios.dto.RestablecerPasswordRequest;
 import cl.maestros.usuarios.dto.UsuarioActualizarRequest;
 import cl.maestros.usuarios.dto.UsuarioCrearRequest;
 import cl.maestros.usuarios.dto.UsuarioResponse;
@@ -60,6 +61,15 @@ public class UsuarioController {
                                       @Valid @RequestBody UsuarioActualizarRequest request,
                                       @AuthenticationPrincipal UsuarioAutenticado actor) {
         return usuarioService.actualizar(id, request, actor);
+    }
+
+    @PutMapping("/{id}/password")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Asignar una contrasena nueva a un usuario (solo admin)")
+    public ResponseEntity<Void> restablecerPassword(@PathVariable Integer id,
+                                                    @Valid @RequestBody RestablecerPasswordRequest request) {
+        usuarioService.restablecerPassword(id, request);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")

@@ -1,5 +1,6 @@
 package cl.maestros.usuarios.controller;
 
+import cl.maestros.usuarios.dto.CambioPasswordRequest;
 import cl.maestros.usuarios.dto.LoginRequest;
 import cl.maestros.usuarios.dto.LoginResponse;
 import cl.maestros.usuarios.dto.RegistroRequest;
@@ -14,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -46,5 +48,13 @@ public class AuthController {
     @Operation(summary = "Datos del usuario dueno del token")
     public UsuarioResponse yo(@AuthenticationPrincipal UsuarioAutenticado actor) {
         return authService.yo(actor);
+    }
+
+    @PutMapping("/password")
+    @Operation(summary = "Cambiar la contrasena de la propia cuenta (exige la actual)")
+    public ResponseEntity<Void> cambiarPassword(@AuthenticationPrincipal UsuarioAutenticado actor,
+                                                @Valid @RequestBody CambioPasswordRequest request) {
+        authService.cambiarPassword(actor, request);
+        return ResponseEntity.noContent().build();
     }
 }

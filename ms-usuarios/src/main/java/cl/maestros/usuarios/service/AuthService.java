@@ -1,5 +1,6 @@
 package cl.maestros.usuarios.service;
 
+import cl.maestros.usuarios.dto.CambioPasswordRequest;
 import cl.maestros.usuarios.dto.LoginRequest;
 import cl.maestros.usuarios.dto.LoginResponse;
 import cl.maestros.usuarios.dto.RegistroRequest;
@@ -68,6 +69,23 @@ public class AuthService {
                 .filter(Usuario::isActivo)
                 .map(UsuarioResponse::desde)
                 .orElseThrow(() -> ApiException.noAutorizado("La cuenta ya no esta disponible."));
+    }
+
+    // Cambio de la propia contrasena: debe conocer la actual y la nueva debe ser distinta
+    @Transactional
+    public void cambiarPassword(UsuarioAutenticado actor, CambioPasswordRequest r) {
+        Usuario u = usuarios.findById(actor.id())
+                .filter(Usuario::isActivo)
+                .orElseThrow(() -> ApiException.noAutorizado("La cuenta ya no esta disponible."));
+        // 400 y no 401: un 401 haria que el frontend cierre la sesion
+        if (!encoder.matches(r.passwordActual(), u.getPasswordHash())) {
+            throw ApiException.invalido("La contrasena actual no es correcta.");
+        }
+        if (encoder.matches(r.passwordNueva(), u.getPasswordHash())) {
+            throw ApiException.invalido("La contrasena nueva debe ser distinta de la actual.");
+        }
+        u.setPasswordHash(encoder.encode(r.passwordNueva()));
+        usuarios.save(u);
     }
 
     static String normalizarCorreo(String correo) {
