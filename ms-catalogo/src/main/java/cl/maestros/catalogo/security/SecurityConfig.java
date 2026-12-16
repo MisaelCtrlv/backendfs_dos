@@ -45,8 +45,9 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                // El catalogo se puede ver sin iniciar sesion
-                .requestMatchers(HttpMethod.GET, "/api/v1/productos", "/api/v1/productos/**", "/api/v1/categorias").permitAll()
+                // El catalogo y la consulta de cobertura de despacho se pueden usar sin iniciar sesion
+                .requestMatchers(HttpMethod.GET, "/api/v1/productos", "/api/v1/productos/**",
+                        "/api/v1/categorias", "/api/v1/categorias/**", "/api/v1/cobertura").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/error").permitAll()
                 .anyRequest().authenticated())
             .exceptionHandling(e -> e
