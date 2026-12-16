@@ -106,9 +106,23 @@ public class PedidoService {
     // Admin y vendedor ven todos; cliente y contratista, solo los suyos
     @Transactional(readOnly = true)
     public List<PedidoResponse> listar(UsuarioAutenticado actor) {
-        List<Pedido> lista = actor.esPersonal()
-                ? pedidos.findAllByOrderByFechaDesc()
-                : pedidos.findByIdUsuarioOrderByFechaDesc(actor.id());
+        return listar(actor, null);
+    }
+
+    // Historial de un usuario: el personal puede pedir el de cualquiera; un cliente solo el propio (403)
+    @Transactional(readOnly = true)
+    public List<PedidoResponse> listar(UsuarioAutenticado actor, Integer idUsuario) {
+        if (idUsuario != null && !actor.esPersonal() && !idUsuario.equals(actor.id())) {
+            throw ApiException.prohibido("Solo puedes ver tus propios pedidos.");
+        }
+        List<Pedido> lista;
+        if (idUsuario != null) {
+            lista = pedidos.findByIdUsuarioOrderByFechaDesc(idUsuario);
+        } else if (actor.esPersonal()) {
+            lista = pedidos.findAllByOrderByFechaDesc();
+        } else {
+            lista = pedidos.findByIdUsuarioOrderByFechaDesc(actor.id());
+        }
         return lista.stream().map(PedidoResponse::desde).toList();
     }
 

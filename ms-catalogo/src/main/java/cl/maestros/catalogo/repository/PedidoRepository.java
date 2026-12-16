@@ -1,6 +1,7 @@
 package cl.maestros.catalogo.repository;
 
 import cl.maestros.catalogo.model.Pedido;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -14,6 +15,9 @@ public interface PedidoRepository extends JpaRepository<Pedido, Integer> {
     List<Pedido> findAllByOrderByFechaDesc();
 
     List<Pedido> findByIdUsuarioOrderByFechaDesc(Integer idUsuario);
+
+    // Pedidos de un periodo [desde, hasta) para los reportes
+    List<Pedido> findByFechaGreaterThanEqualAndFechaLessThanOrderByFechaDesc(OffsetDateTime desde, OffsetDateTime hasta);
 
     // Siguiente valor de la secuencia que creo SERIAL en id_pedido
     @Query(value = "SELECT nextval('pedido_id_pedido_seq')", nativeQuery = true)

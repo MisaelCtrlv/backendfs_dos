@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -43,9 +44,11 @@ public class PedidoController {
     }
 
     @GetMapping
-    @Operation(summary = "Listar pedidos: los propios, o todos si es admin o vendedor")
-    public List<PedidoResponse> listar(@AuthenticationPrincipal UsuarioAutenticado actor) {
-        return pedidoService.listar(actor);
+    @Operation(summary = "Listar pedidos: los propios, o todos si es admin o vendedor. "
+            + "Con ?usuario={id}, el historial de ese usuario (personal: cualquiera; cliente: solo el propio, si no 403)")
+    public List<PedidoResponse> listar(@RequestParam(required = false) Integer usuario,
+                                       @AuthenticationPrincipal UsuarioAutenticado actor) {
+        return pedidoService.listar(actor, usuario);
     }
 
     @GetMapping("/saldo")

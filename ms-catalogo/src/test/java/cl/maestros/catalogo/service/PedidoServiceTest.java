@@ -213,4 +213,36 @@ class PedidoServiceTest {
         assertNull(pedido.getDireccionDespacho());
         return pedido;
     }
+
+    @Test
+    @DisplayName("El personal consulta el historial de un cliente con ?usuario")
+    void personalVeHistorialDeUnCliente() {
+        when(pedidos.findByIdUsuarioOrderByFechaDesc(4)).thenReturn(List.of());
+
+        servicio.listar(VENDEDOR, 4);
+
+        verify(pedidos).findByIdUsuarioOrderByFechaDesc(4);
+    }
+
+    @Test
+    @DisplayName("Un cliente no puede pedir el historial de otro usuario (403)")
+    void clienteNoVeHistorialAjeno() {
+        ApiException e = assertThrows(ApiException.class, () -> servicio.listar(CLIENTE, 3));
+
+        assertEquals(HttpStatus.FORBIDDEN, e.getStatus());
+        verifyNoInteractions(pedidos);
+    }
+
+    @Test
+    @DisplayName("Sin ?usuario: el personal ve todos y el cliente solo los suyos")
+    void listarSinFiltro() {
+        when(pedidos.findAllByOrderByFechaDesc()).thenReturn(List.of());
+        when(pedidos.findByIdUsuarioOrderByFechaDesc(4)).thenReturn(List.of());
+
+        servicio.listar(VENDEDOR);
+        servicio.listar(CLIENTE);
+
+        verify(pedidos).findAllByOrderByFechaDesc();
+        verify(pedidos).findByIdUsuarioOrderByFechaDesc(4);
+    }
 }
