@@ -42,5 +42,7 @@ public record ProductoRequest(
         Boolean destacado,
 
         @NotNull(message = "La categoria es obligatoria.")
-        Short categoriaId) {
+        Short categoriaId,
+        @Size(max = 50, message = "La subcategoria admite hasta 50 caracteres.")
+        String subcategoria) {
 }

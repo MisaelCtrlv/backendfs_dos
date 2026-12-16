@@ -16,12 +16,13 @@ public record ProductoResponse(
         boolean stockCritico,
         boolean destacado,
         Short categoriaId,
-        String categoria) {
+        String categoria,
+        String subcategoria) {
 
     public static ProductoResponse desde(Producto p) {
         return new ProductoResponse(p.getCodigo(), p.getNombre(), p.getMarca(), p.getUnidad(),
                 p.getPrecioVenta(), p.getPrecioOferta(), p.getPrecioOferta() != null, p.precioFinal(),
                 p.getStock(), p.getStockMinimo(), p.getStock() <= p.getStockMinimo(), p.isDestacado(),
-                p.getCategoria().getId(), p.getCategoria().getNombre());
+                p.getCategoria().getId(), p.getCategoria().getNombre(), p.getSubcategoria());
     }
 }

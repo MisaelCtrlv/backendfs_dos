@@ -32,10 +32,11 @@ public class ProductoController {
     }
 
     @GetMapping
-    @Operation(summary = "Listar productos, con filtro opcional por categoria y texto (publico)")
+    @Operation(summary = "Listar productos, con filtro opcional por categoria, subcategoria y texto (publico)")
     public List<ProductoResponse> listar(@RequestParam(required = false) Short categoria,
-                                         @RequestParam(required = false) String texto) {
-        return productoService.listar(categoria, texto);
+                                         @RequestParam(required = false) String texto,
+                                         @RequestParam(required = false) String subcategoria) {
+        return productoService.listar(categoria, texto, subcategoria);
     }
 
     @GetMapping("/{codigo}")

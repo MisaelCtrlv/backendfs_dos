@@ -1,6 +1,5 @@
 package cl.maestros.catalogo.service;
 
-import cl.maestros.catalogo.dto.CategoriaResponse;
 import cl.maestros.catalogo.dto.ProductoRequest;
 import cl.maestros.catalogo.dto.ProductoResponse;
 import cl.maestros.catalogo.exception.ApiException;
@@ -27,17 +26,20 @@ public class ProductoService {
         this.detalles = detalles;
     }
 
-    @Transactional(readOnly = true)
-    public List<CategoriaResponse> listarCategorias() {
-        return categorias.findAllByOrderByIdAsc().stream().map(CategoriaResponse::desde).toList();
-    }
-
     // Filtro opcional por categoria y por texto (nombre o marca, sin importar tildes ni mayusculas)
     @Transactional(readOnly = true)
     public List<ProductoResponse> listar(Short categoriaId, String texto) {
+        return listar(categoriaId, texto, null);
+    }
+
+    // Filtro opcional por categoria, subcategoria y texto (nombre o marca, sin importar tildes ni mayusculas)
+    @Transactional(readOnly = true)
+    public List<ProductoResponse> listar(Short categoriaId, String texto, String subcategoria) {
         String buscado = normalizar(texto);
+        String sub = normalizar(subcategoria);
         return productos.findAllByOrderByCodigoAsc().stream()
                 .filter(p -> categoriaId == null || p.getCategoria().getId().equals(categoriaId))
+                .filter(p -> sub.isEmpty() || normalizar(p.getSubcategoria()).equals(sub))
                 .filter(p -> buscado.isEmpty()
                         || normalizar(p.getNombre()).contains(buscado)
                         || normalizar(p.getMarca()).contains(buscado))
@@ -97,6 +99,7 @@ public class ProductoService {
         p.setStockMinimo(r.stockMinimo());
         p.setDestacado(Boolean.TRUE.equals(r.destacado()));
         p.setCategoria(categoria);
+        p.setSubcategoria(r.subcategoria() == null || r.subcategoria().isBlank() ? null : r.subcategoria().trim());
     }
 
     private Producto buscar(String codigo) {

@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS producto (
     stock          INTEGER      NOT NULL DEFAULT 0 CHECK (stock >= 0),
     stock_minimo   INTEGER      NOT NULL DEFAULT 0 CHECK (stock_minimo >= 0),
     destacado      BOOLEAN      NOT NULL DEFAULT FALSE,
+    subcategoria   VARCHAR(50),                  -- columna Subcategoría del Excel (04_subcategorias.sql)
     id_categoria   SMALLINT     NOT NULL REFERENCES categoria (id_categoria),
     CONSTRAINT oferta_menor_que_precio CHECK (precio_oferta IS NULL OR precio_oferta < precio_venta)
 );

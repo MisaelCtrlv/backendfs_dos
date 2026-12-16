@@ -42,6 +42,10 @@ public class Producto {
     @Column(nullable = false)
     private boolean destacado;
 
+    // Columna Subcategoría del Excel (Cementos, Taladros...). Opcional.
+    @Column(length = 50)
+    private String subcategoria;
+
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "id_categoria", nullable = false)
     private Categoria categoria;
@@ -69,6 +73,8 @@ public class Producto {
     public void setStockMinimo(Integer stockMinimo) { this.stockMinimo = stockMinimo; }
     public boolean isDestacado() { return destacado; }
     public void setDestacado(boolean destacado) { this.destacado = destacado; }
+    public String getSubcategoria() { return subcategoria; }
+    public void setSubcategoria(String subcategoria) { this.subcategoria = subcategoria; }
     public Categoria getCategoria() { return categoria; }
     public void setCategoria(Categoria categoria) { this.categoria = categoria; }
 }
